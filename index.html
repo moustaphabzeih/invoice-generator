@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Create an invoice, preview it, and download a PDF. A standalone workspace for Wassef bzeih.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Moustafabzeih · Invoice Studio</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/invoice.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script defer src="assets/vendor/jspdf-4.2.1.min.js"></script>
+  <script defer src="assets/vendor/html2canvas-1.4.1.min.js"></script>
+  <script defer src="assets/invoice-view.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body class="hai-view standalone-app">
+  <header class="app-header">
+    <a class="app-brand" href="./" aria-label="Invoice Studio home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14H6V3h1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h4M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span>Invoice <b>Studio</b><small>WASSEF BZEIH</small></span></a>
+    <nav class="header-actions" aria-label="Invoice actions"><button class="button button-quiet" type="button" id="saved-open">Saved invoices <span id="saved-count">0</span></button><button class="button button-quiet" type="button" id="new-invoice">New invoice</button><button class="button button-primary" type="button" id="hai-download" disabled><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5 2h7l4 4v12H4V2h1ZM12 2v5h4M7 11h6M7 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download PDF</button></nav>
+  </header>
+  <main class="app-main">
+    <div class="workspace-heading"><div><p class="eyebrow">YOUR INVOICE WORKSPACE</p><h1>A good invoice. Ready in minutes.</h1><p>Fill in the details. Preview your invoice. Send the PDF.</p></div><span class="draft-note" id="draft-status" role="status">Drafts stay in this browser</span></div>
+    <div class="mobile-tabs" role="tablist" aria-label="Workspace view"><button type="button" role="tab" id="edit-tab" aria-selected="true">Edit invoice</button><button type="button" role="tab" id="preview-tab" aria-selected="false">Preview</button></div>
+    <div id="app-message" role="status" hidden></div>
+    <div class="workspace">
+      <section class="editor-panel" aria-label="Invoice editor">
+        <form id="invoice-form">
+          <details class="editor-section" open><summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="5" y="3" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span>From <small>Your name and contact details</small></span><span class="chevron" aria-hidden="true"></span></summary><div class="section-content">
+            <label for="seller_name">Name / business name</label><input id="seller_name" name="seller_name" maxlength="100" required value="Wassef bzeih" autocomplete="organization" dir="auto">
+            <label for="seller_phone">Phone</label><input id="seller_phone" name="seller_phone" maxlength="60" value="+1 (780) 667-6607" type="tel" autocomplete="tel">
+            <div class="two-fields"><div><label for="seller_email">Email <span>optional</span></label><input id="seller_email" name="seller_email" maxlength="160" type="email" autocomplete="email"></div><div><label for="seller_website">Website <span>optional</span></label><input id="seller_website" name="seller_website" maxlength="100" value="hmastore.com"></div></div>
+            <label for="seller_address">Address <span>optional</span></label><textarea id="seller_address" name="seller_address" maxlength="220" rows="2" autocomplete="street-address" dir="auto"></textarea>
+          </div></details>
+          <details class="editor-section" open><summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="5" y="3" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span>Bill to <small>Who is this invoice for?</small></span><span class="chevron" aria-hidden="true"></span></summary><div class="section-content">
+            <label for="buyer_name">Customer name</label><input id="buyer_name" name="buyer_name" maxlength="120" placeholder="e.g. Alessandro Rossi" required dir="auto">
+            <div class="two-fields"><div><label for="buyer_phone">Phone <span>optional</span></label><input id="buyer_phone" name="buyer_phone" maxlength="60" type="tel"></div><div><label for="buyer_email">Email <span>optional</span></label><input id="buyer_email" name="buyer_email" maxlength="160" type="email"></div></div>
+            <label for="buyer_address">Address <span>optional</span></label><textarea id="buyer_address" name="buyer_address" maxlength="250" rows="2" dir="auto"></textarea>
+          </div></details>
+          <details class="editor-section" open><summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="5" y="3" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span>Details &amp; products <small>Date, currency and what you're selling</small></span><span class="chevron" aria-hidden="true"></span></summary><div class="section-content">
+            <div class="two-fields"><div><label for="date">Invoice date</label><input id="date" name="date" type="date" min="2000-01-01" max="2100-12-31" required></div><div><label for="currency">Currency</label><div class="select-wrap"><select name="currency" id="currency"><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option></select></div></div></div>
+            <p class="currency-note">Enter amounts in the selected currency. Changing currency does not convert prices.</p>
+            <label for="due">Payment due</label><input id="due" name="due" maxlength="70" value="On receipt" placeholder="On receipt, or a due date">
+            <div class="products-heading"><h2>Products</h2><span id="product-count">1 item</span></div>
+            <div id="items-editor"></div>
+            <button class="button add-product" id="add-product" type="button">+ Add product</button>
+          </div></details>
+          <details class="editor-section" open><summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="5" y="3" width="10" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span>Payment <small>Discounts, delivery and amount received</small></span><span class="chevron" aria-hidden="true"></span></summary><div class="section-content">
+            <div class="two-fields"><div><label for="discount">Discount amount</label><input name="discount" id="discount" type="number" min="0" max="9999999.99" step="0.01" value="0.00" required inputmode="decimal"></div><div><label for="delivery">Delivery</label><input name="delivery" id="delivery" type="number" min="0" max="9999999.99" step="0.01" value="0.00" required inputmode="decimal"></div></div>
+            <label for="paid">Amount paid</label><input name="paid" id="paid" type="number" min="0" max="9999999.99" step="0.01" value="0.00" required inputmode="decimal">
+            <label class="checkbox-label" for="paid-full"><input type="checkbox" id="paid-full">The full amount has been received</label>
+            <div class="payment-summary"><div><span>Total</span><strong id="total-preview">€0.00</strong></div><div><span>Balance due</span><span id="balance-preview">€0.00</span></div></div>
+            <label for="notes">Notes <span>optional</span></label><textarea name="notes" id="notes" rows="3" maxlength="700" placeholder="Delivery details or a short thank you…" dir="auto"></textarea>
+          </div></details>
+          <div class="editor-bottom"><button class="button button-save" type="submit" id="save-invoice">Save invoice in this browser</button><p>Saved invoices stay on this device and browser.<br>Download the PDF to keep a separate copy.</p></div>
+        </form>
+      </section>
+      <section class="preview-panel" aria-label="Live invoice preview">
+        <div class="preview-top"><div><span class="preview-dot" aria-hidden="true"></span>Live preview <span class="paper-size">A4</span></div><button class="print-button" type="button" id="hai-print">Print</button></div>
+        <p id="hai-export-status" role="status">Preparing invoice…</p>
+        <div id="hai-pages"></div>
+        <p class="preview-caption">No order or invoice number is shown on your PDF.</p>
+      </section>
+    </div>
+    <footer class="app-footer">Made for your everyday business. <span>No connection to store orders or payments.</span></footer>
+  </main>
+  <dialog id="saved-dialog" aria-labelledby="saved-title"><div class="dialog-heading"><div><p class="eyebrow">ON THIS BROWSER</p><h2 id="saved-title">Saved invoices</h2></div><button type="button" class="icon-button" id="saved-close" aria-label="Close saved invoices">×</button></div><p class="dialog-help">Open an invoice to edit or download it again.</p><label for="saved-search">Find a customer</label><input id="saved-search" type="search" placeholder="Search by name or date"><div id="saved-list"></div></dialog>
+  <script id="hai-data" type="application/json">{"invoice":{},"demo":false}</script>
+  <noscript>This invoice creator needs JavaScript enabled.</noscript>
+</body>
+</html>
